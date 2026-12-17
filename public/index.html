@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111111">
+    <meta name="description" content="Dein privates Trainingsdashboard. Trainings werden lokal auf diesem Gerät gespeichert.">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <title>A-Training | Trainingslog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/app.js" defer></script>
+    <script type="module" src="/training-hub.js?v=10"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#training-hub" aria-label="A-Training Startseite">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>A-Training<span class="brand-period">.</span></span>
+        </a>
+        <div class="sidebar-label">DEIN TRAINING</div>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <button class="nav-link is-active" data-hub-view aria-controls="training-hub-view"><span class="nav-icon">◉</span>Athlete Hub</button>
+          <button class="nav-link" data-view="strength"><span class="nav-icon">⊞</span>Kraft-Tracker</button>
+          <button class="nav-link" data-view="plan"><span class="nav-icon">▤</span>CSV-Trainingsplan</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="connection-card">
+            <div class="connection-title"><span class="strava-dot"></span>Strava</div>
+            <p id="connection-copy">Aktivitäten automatisch synchronisieren</p>
+            <a class="connect-link" id="connect-strava" href="/auth/strava">Verbinden <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="profile"><div class="profile-avatar">P</div><div><strong>Dein Trainingsraum</strong><small>Privat · nur lokal</small></div><span class="profile-menu">•••</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>A-TRAINING</span><span class="crumb-slash">/</span><strong id="page-crumb">ATHLETE HUB</strong></div>
+          <div class="top-actions"><span class="today-label" id="today-label"></span><button class="icon-button" id="refresh-button" title="Aktivitäten synchronisieren" aria-label="Aktivitäten synchronisieren">↻</button></div>
+        </header>
+
+        <section class="view" id="dashboard-view">
+          <div class="page-heading">
+            <div><p class="eyebrow">DEIN TRAINING AUF EINEN BLICK</p><h1>Konstanz schlägt<br><span>Tempo.</span></h1></div>
+            <div class="heading-side"><span class="live-indicator"><i></i><span id="sync-label">LOKALE DATEN</span></span></div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-block"><span class="stat-label">EINHEITEN <span class="stat-period">· GESAMT</span></span><strong id="stat-count">0</strong><span class="stat-foot">absolvierte Workouts</span></article>
+            <article class="stat-block"><span class="stat-label">TRAININGSZEIT <span class="stat-period">· GESAMT</span></span><strong id="stat-hours">0 <small>h</small></strong><span class="stat-foot" id="stat-minutes">0 Minuten im Training</span></article>
+            <article class="stat-block stat-accent"><span class="stat-label">SPORTARTEN <span class="stat-period">· DIESEN MONAT</span></span><strong id="stat-sports">0</strong><span class="stat-foot">verschiedene Disziplinen</span><span class="stat-decoration">↗</span></article>
+          </div>
+
+          <section class="panel upcoming-panel" id="upcoming-panel" hidden aria-label="Nächste geplante Einheit">
+            <div class="upcoming-date"><p class="eyebrow">ALS NÄCHSTES GEPLANT</p><strong id="upcoming-date-label"></strong></div>
+            <div class="upcoming-main"><h2 id="upcoming-title"></h2><p id="upcoming-meta"></p><div class="upcoming-zones" id="upcoming-zones"></div></div>
+            <button class="upcoming-link" id="upcoming-plan-link" type="button">Trainingsplan <span aria-hidden="true">→</span></button>
+          </section>
+
+          <section class="panel zone-panel">
+            <div class="section-heading"><div><p class="eyebrow">INTENSITÄTSVERTEILUNG</p><h2>Zeit in den Zonen</h2></div><div class="chart-meta"><span class="chart-dot"></span><span id="zone-period-label">Summe · letzte 7 Einheiten</span></div></div>
+            <div class="chart-wrap" id="zone-chart"><div class="chart-empty">Noch keine Zonenwerte vorhanden.</div></div>
+            <div class="chart-axis" id="chart-axis"></div>
+            <div class="chart-footnote">Herzfrequenzzonen nach Strava-Profil · Einheiten ohne Pulsdaten bleiben unklassifiziert</div>
+          </section>
+
+          <section class="activity-section">
+            <div class="section-heading activity-heading"><div><p class="eyebrow">DEIN VERLAUF</p><h2>Letzte Aktivitäten</h2></div><span class="activity-total" id="activity-total">0 Einheiten</span></div>
+            <div class="activity-table-wrap"><table class="activity-table"><thead><tr><th>TRAINING</th><th>SPORTART</th><th>DATUM</th><th>DAUER</th><th>DISTANZ</th><th>Ø TEMPO / SPEED</th><th>HERZFREQUENZ</th></tr></thead><tbody id="activity-list"></tbody></table><div class="table-empty" id="activity-empty">Dein Training erscheint hier. Verbinde Strava oder logge ein Training.</div></div>
+          </section>
+        </section>
+
+        <section class="view" id="strength-view">
+          <div class="page-heading compact-heading"><div><p class="eyebrow">KRAFTTRAINING</p><h1>Sauber geloggt.<br><span>Stärker werden.</span></h1></div><div class="heading-side"><span class="save-state" id="save-state">Automatisch gespeichert</span></div></div>
+          <div class="strength-layout">
+            <section class="panel workout-editor">
+              <div class="form-row"><label class="field-label" for="session-name">EINHEIT</label><input id="session-name" class="text-input" value="Krafttraining" maxlength="60"></div>
+              <div class="form-row split-fields"><div><label class="field-label" for="session-date">DATUM</label><input id="session-date" class="text-input" type="date"></div><div id="manual-duration-field"><label class="field-label" for="session-duration">DAUER · MIN</label><input id="session-duration" class="text-input" type="number" min="1" max="600" value="60"></div></div>
+              <div class="workout-clock" id="workout-clock" hidden><span class="field-label">TRAININGSZEIT</span><strong id="workout-timer">00:00:00</strong><span id="workout-live-state">Training läuft</span></div>
+              <div class="editor-divider"></div>
+              <div class="exercise-heading"><div><p class="eyebrow">DEINE ÜBUNGEN</p><h2>Arbeitssätze</h2></div><span class="exercise-count" id="exercise-count">0 Übungen</span></div>
+              <div id="exercise-list" class="exercise-list"></div>
+              <button class="button button-outline add-exercise" id="add-exercise"><span>＋</span> Übung hinzufügen</button>
+              <div class="save-workout-row workout-actions"><button class="button button-outline" id="save-template">Als Vorlage speichern</button><button class="button button-outline" id="start-workout">Training starten <span>▶</span></button><button class="button button-dark" id="save-workout" hidden>Training beenden <span>→</span></button></div>
+            </section>
+            <aside class="strength-aside"><section class="recent-lifts panel"><div class="section-heading"><div><p class="eyebrow">DEIN GYM-PLAN</p><h2>Workouts</h2></div></div><div id="workout-template-list"><div class="recent-empty">Speichere eine Übungsauswahl als Vorlage.</div></div></section><div class="aside-quote"><span class="quote-mark">“</span><p>Der Fortschritt steckt nicht im perfekten Training. Sondern darin, dass du wiederkommst.</p><span class="quote-caption">DEIN TRAININGSLOG</span></div><div class="recent-lifts panel"><p class="eyebrow">LETZTE KRAFT-EINHEITEN</p><div id="recent-strength-list"><div class="recent-empty">Abgeschlossene Einheiten tauchen hier auf.</div></div></div></aside>
+          </div>
+        </section>
+
+        <section class="view" id="endurance-view">
+          <div class="page-heading compact-heading"><div><p class="eyebrow">AUSDAUERTRAINING</p><h1>Einheit erfassen.<br><span>Fortschritt sehen.</span></h1></div><div class="heading-side"><button class="button button-outline" id="cancel-endurance">Zur Übersicht</button></div></div>
+          <form class="panel endurance-editor" id="endurance-form">
+            <div class="form-row"><label class="field-label" for="endurance-name">EINHEIT</label><input id="endurance-name" class="text-input" value="Ausdauertraining" maxlength="60" required></div>
+            <div class="form-row split-fields"><div><label class="field-label" for="endurance-type">SPORTART</label><select id="endurance-type" class="text-input"><option value="Run">Laufen</option><option value="Ride">Radfahren</option><option value="Swim">Schwimmen</option><option value="Triathlon">Triathlon</option><option value="Rowing">Rudern</option><option value="Hike">Wandern</option><option value="Workout">Sonstiges</option></select></div><div><label class="field-label" for="endurance-date">DATUM</label><input id="endurance-date" class="text-input" type="date" required></div></div>
+            <div class="form-row endurance-metrics" id="single-endurance-fields"><div><label class="field-label" for="endurance-duration">DAUER · MIN</label><input id="endurance-duration" class="text-input" type="number" min="1" max="1000" step="1" placeholder="45" required></div><div><label class="field-label" for="endurance-distance">DISTANZ</label><div class="unit-control"><input id="endurance-distance" class="text-input" type="number" min="0" max="100000" step="0.1" inputmode="decimal" placeholder="Optional"><select id="endurance-distance-unit" class="text-input" aria-label="Distanz-Einheit"><option value="km">km</option><option value="m">m</option></select></div></div><div id="endurance-speed-field" hidden><label class="field-label" for="endurance-speed-unit">Ø GESCHWINDIGKEIT</label><select id="endurance-speed-unit" class="text-input"><option value="km/h">km/h</option><option value="m/s">m/s</option></select></div><div id="endurance-power-field" hidden><label class="field-label" for="endurance-power">Ø LEISTUNG · W</label><input id="endurance-power" class="text-input" type="number" min="0" max="3000" step="1" placeholder="Optional"></div><output class="metric-preview" id="endurance-metric-preview" aria-live="polite">Tempo wird aus Zeit und Distanz berechnet.</output></div>
+            <div class="triathlon-fields" id="triathlon-fields" hidden>
+              <section class="triathlon-leg" data-tri-leg="Swim"><div class="triathlon-leg-heading"><span class="type-option-mark">≈</span><h3>Schwimmen</h3></div><div class="triathlon-leg-fields"><div><label class="field-label" for="tri-swim-duration">DAUER · MIN</label><input id="tri-swim-duration" class="text-input" type="number" min="1" step="1" placeholder="30" data-leg-duration required></div><div><label class="field-label" for="tri-swim-distance">DISTANZ</label><div class="unit-control"><input id="tri-swim-distance" class="text-input" type="number" min="0.01" step="any" placeholder="1500" data-leg-distance required><select id="tri-swim-unit" class="text-input" aria-label="Schwimm-Distanzeinheit" data-leg-unit><option value="m">m</option><option value="km">km</option></select></div></div></div><output class="metric-preview" id="tri-swim-preview">Ø-Tempo erscheint nach Eingabe.</output></section>
+              <section class="triathlon-leg" data-tri-leg="Ride"><div class="triathlon-leg-heading"><span class="type-option-mark">⌁</span><h3>Radfahren</h3></div><div class="triathlon-leg-fields"><div><label class="field-label" for="tri-ride-duration">DAUER · MIN</label><input id="tri-ride-duration" class="text-input" type="number" min="1" step="1" placeholder="90" data-leg-duration required></div><div><label class="field-label" for="tri-ride-distance">DISTANZ</label><div class="unit-control"><input id="tri-ride-distance" class="text-input" type="number" min="0.01" step="any" placeholder="40" data-leg-distance required><select id="tri-ride-unit" class="text-input" aria-label="Rad-Distanzeinheit" data-leg-unit><option value="km">km</option><option value="m">m</option></select></div></div><div class="triathlon-speed-field"><label class="field-label" for="tri-ride-speed-unit">Ø GESCHWINDIGKEIT</label><select id="tri-ride-speed-unit" class="text-input" data-tri-speed-unit><option value="km/h">km/h</option><option value="m/s">m/s</option></select></div><div><label class="field-label" for="tri-ride-power">Ø LEISTUNG · W</label><input id="tri-ride-power" class="text-input" type="number" min="0" max="3000" step="1" placeholder="Optional" data-tri-power></div></div><output class="metric-preview" id="tri-ride-preview">Ø-Geschwindigkeit erscheint nach Eingabe.</output></section>
+              <section class="triathlon-leg" data-tri-leg="Run"><div class="triathlon-leg-heading"><span class="type-option-mark">↗</span><h3>Laufen</h3></div><div class="triathlon-leg-fields"><div><label class="field-label" for="tri-run-duration">DAUER · MIN</label><input id="tri-run-duration" class="text-input" type="number" min="1" step="1" placeholder="45" data-leg-duration required></div><div><label class="field-label" for="tri-run-distance">DISTANZ</label><div class="unit-control"><input id="tri-run-distance" class="text-input" type="number" min="0.01" step="any" placeholder="10" data-leg-distance required><select id="tri-run-unit" class="text-input" aria-label="Lauf-Distanzeinheit" data-leg-unit><option value="km">km</option><option value="m">m</option></select></div></div></div><output class="metric-preview" id="tri-run-preview">Ø-Tempo erscheint nach Eingabe.</output></section>
+              <output class="triathlon-summary" id="triathlon-summary" aria-live="polite">Gesamtzeit und Distanz erscheinen nach Eingabe.</output>
+            </div>
+            <div class="form-row endurance-heart-rate"><label class="field-label" for="endurance-heart-rate">Ø PULS · BPM <span class="optional-label">OPTIONAL</span></label><input id="endurance-heart-rate" class="text-input" type="number" min="30" max="240" step="1" placeholder="Optional"></div>
+            <div class="editor-divider"></div>
+            <div class="exercise-heading"><div><p class="eyebrow">HERZFREQUENZ</p><h2>Zeit in den Zonen</h2></div><span class="exercise-count">OPTIONAL · MINUTEN</span></div>
+            <div class="zone-inputs">
+              <label><span><i style="--zone-color:var(--zone-1)"></i>ZONE 1</span><input class="set-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" data-manual-zone="0"></label>
+              <label><span><i style="--zone-color:var(--zone-2)"></i>ZONE 2</span><input class="set-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" data-manual-zone="1"></label>
+              <label><span><i style="--zone-color:var(--zone-3)"></i>ZONE 3</span><input class="set-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" data-manual-zone="2"></label>
+              <label><span><i style="--zone-color:var(--zone-4)"></i>ZONE 4</span><input class="set-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" data-manual-zone="3"></label>
+              <label><span><i style="--zone-color:var(--zone-5)"></i>ZONE 5</span><input class="set-input" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" data-manual-zone="4"></label>
+            </div>
+            <div class="endurance-actions"><button class="button button-outline" type="button" id="cancel-endurance-form">Abbrechen</button><button class="button button-dark" type="submit">Einheit speichern <span>→</span></button></div>
+          </form>
+        </section>
+
+        <section class="view" id="plan-view">
+          <div class="page-heading compact-heading"><div><p class="eyebrow">DEINE VORBEREITUNG</p><h1>Plan importieren.<br><span>Einfach loslegen.</span></h1></div><div class="heading-side"><span class="plan-count" id="plan-count">0 geplante Einheiten</span></div></div>
+          <div class="plan-layout">
+            <section class="panel import-panel"><div class="import-symbol">↥</div><div><p class="eyebrow">DATEIIMPORT</p><h2>Trainingsplan hinzufügen</h2><p class="muted-copy">Importiere einen Plan als CSV oder JSON. Deine Datei bleibt auf diesem Gerät.</p></div><label class="button button-dark file-button" for="plan-file">Datei auswählen <span>↗</span></label><input id="plan-file" type="file" accept=".csv,.json,text/csv,application/json" hidden><span class="file-name" id="file-name">CSV oder JSON · bis 10 MB</span><button class="text-button" id="download-template">Beispiel-CSV herunterladen <span>↓</span></button><button class="button button-outline plan-action-button" id="export-activities-csv" type="button">Absolvierte Trainings exportieren <span>↓</span></button><button class="button button-outline plan-action-button" id="clear-plan" type="button">Geplante Einheiten löschen <span>×</span></button></section>
+            <section class="panel plan-list-panel"><div class="section-heading"><div><p class="eyebrow">DEIN KALENDER</p><h2>Geplante Einheiten</h2></div><span class="plan-total" id="plan-total">0</span></div><div class="plan-list" id="plan-list"><div class="plan-empty">Importiere deinen Trainingsplan, um ihn hier zu sehen.</div></div></section>
+          </div>
+        </section>
+        <section class="view athlete-hub-view" id="training-hub-view" aria-label="Trainingssteuerung">
+          <div class="page-heading hub-page-heading">
+            <div><p class="eyebrow">TRAININGSSTEUERUNG</p><h1>Train smart.<br><span>Stay ready.</span></h1></div>
+            <div class="hub-heading-status"><span class="hub-live-dot"></span><span id="hub-current-date"></span><button class="button button-dark" id="start-training"><span>＋</span> Training erfassen</button></div>
+          </div>
+
+          <div class="hub-tab-rail" role="tablist" aria-label="Athlete-Hub-Bereiche">
+            <button type="button" class="hub-tab-button is-active" role="tab" aria-selected="true" aria-controls="hub-week-tab" data-hub-tab="week">Wochenplan</button>
+            <button type="button" class="hub-tab-button" role="tab" aria-selected="false" aria-controls="hub-performance-tab" data-hub-tab="performance">Trainingsbereiche</button>
+          </div>
+
+          <div class="hub-tab-panel" id="hub-week-tab" role="tabpanel" data-hub-panel="week">
+
+          <section class="hub-overview-grid" aria-label="Trainingsstatus">
+            <article class="hub-panel hub-sleep-panel">
+              <div class="hub-panel-heading"><div><p class="eyebrow">ERHOLUNG</p><h2>Schlaf</h2></div><span class="hub-sleep-icon" aria-hidden="true">Zz</span></div>
+              <div class="hub-sleep-summary"><strong id="hub-sleep-average">— h</strong><span>Ø pro Nacht diese Woche</span></div>
+              <div class="hub-sleep-entry"><label>Stunden<input class="text-input hub-input" id="hub-sleep-hours" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="z. B. 7,5"></label><label>Datum<input class="text-input hub-input" id="hub-sleep-date" type="date"></label><button class="button button-outline" id="hub-sleep-save" type="button">Schlaf speichern</button></div>
+              <p class="hub-footnote" id="hub-sleep-week-count">Noch keine Schlafdaten erfasst.</p>
+            </article>
+
+            <button type="button" class="hub-panel hub-hours-card" id="hub-hours-card" aria-haspopup="dialog" aria-controls="hub-hours-dialog">
+              <span class="hub-panel-heading"><span><span class="eyebrow">TRAININGSZEIT</span><span class="hub-hours-title">Diese Woche</span></span><span class="hub-hours-arrow" aria-hidden="true">↗</span></span>
+              <strong class="hub-hours-total" id="hub-hours-current">0,0 <small>h</small></strong>
+              <span class="hub-hours-caption">Absolvierte Einheiten · Diagramm der letzten Wochen ansehen</span>
+            </button>
+          </section>
+
+          <section class="hub-section hub-planner-section">
+            <div class="hub-section-heading"><div><p class="eyebrow">WOCHENPLAN · FESTE EINHEITEN</p><h2>Plan aus CSV & Hub</h2></div><div class="hub-week-controls"><button class="icon-button" type="button" data-week-shift="-1" aria-label="Vorherige Woche">‹</button><strong id="hub-planner-week"></strong><button class="icon-button" type="button" data-week-shift="1" aria-label="Nächste Woche">›</button></div></div>
+            <form class="hub-panel hub-session-form" id="hub-session-form">
+              <label>Einheit<input class="text-input hub-input" name="title" maxlength="60" placeholder="z. B. Grundlagenlauf" required></label>
+              <label>Datum<input class="text-input hub-input" name="date" type="date" required></label>
+              <label>Disziplin<select class="text-input hub-input" name="kind"><option value="run">Laufen</option><option value="bike">Rad</option><option value="swim">Schwimmen</option><option value="brick">Koppel</option><option value="strength">Kraft</option><option value="recovery">Erholung</option><option value="other">Sonstiges</option></select></label>
+              <label>Intensität<select class="text-input hub-input" name="intensity"><option value="easy">Ruhig / Z2</option><option value="hard">Intensiv</option><option value="key">Schlüssel / Test</option><option value="technique">Technik / Kraft</option><option value="recovery">Erholung</option></select></label>
+              <label>Eintrag<select class="text-input hub-input" name="category"><option value="training">Training</option><option value="competition">Wettkampf</option></select></label>
+              <label>Dauer · min<input class="text-input hub-input" name="duration" type="number" min="1" max="1000" placeholder="45"></label>
+              <button class="button button-dark" type="submit">Einheit hinzufügen <span>＋</span></button>
+              <details class="hub-session-extra"><summary>Beschreibung, Messwerte & Zonen</summary><div class="hub-session-extra-grid"><label>Kurze Beschreibung<textarea class="text-input hub-input" name="description" rows="2" placeholder="Ablauf, Technik, Ziel der Einheit"></textarea></label><label>Intervalle<input class="text-input hub-input" name="intervals" placeholder="z. B. 8 × 50 m"></label><label>Distanz<input class="text-input hub-input" name="distance" type="number" min="0" step="any" placeholder="Optional"></label><label>Einheit<select class="text-input hub-input" name="distanceUnit"><option value="km">km</option><option value="m">m</option></select></label><label>Ø Leistung · W<input class="text-input hub-input" name="averagePower" type="number" min="0" max="3000"></label><label>Ø Puls · bpm<input class="text-input hub-input" name="averageHeartRate" type="number" min="30" max="240"></label></div><div class="hub-session-zones"><label>Z1<input class="text-input hub-input" name="zone1" type="number" min="0" step="0.5"></label><label>Z2<input class="text-input hub-input" name="zone2" type="number" min="0" step="0.5"></label><label>Z3<input class="text-input hub-input" name="zone3" type="number" min="0" step="0.5"></label><label>Z4<input class="text-input hub-input" name="zone4" type="number" min="0" step="0.5"></label><label>Z5<input class="text-input hub-input" name="zone5" type="number" min="0" step="0.5"></label></div></details>
+            </form>
+            <div class="hub-trip-banner" id="hub-week-trip-banner" hidden></div>
+            <div class="hub-week-grid" id="hub-week-grid"></div>
+          </section>
+
+          <section class="hub-section hub-log-section">
+            <div class="hub-section-heading"><div><p class="eyebrow">POST-WORKOUT</p><h2>Schnell-Log & Fueling</h2></div><span class="hub-section-note">Mit absolvierter Einheit verknüpfen</span></div>
+            <form class="hub-panel hub-log-form" id="hub-log-form">
+              <label class="hub-log-activity-field">Training<select class="text-input hub-input" id="hub-log-activity" name="activityId" required></select></label>
+              <label>RPE · 1–10<input class="text-input hub-input" name="rpe" type="number" min="1" max="10"></label>
+              <label>Puls · bpm<input class="text-input hub-input" name="heartRate" type="number" min="30" max="240"></label>
+              <label>Leistung · W<input class="text-input hub-input" name="power" type="number" min="0" max="3000"></label>
+              <label>Zeh-Feedback · 0–10<input class="text-input hub-input" name="toeFeedback" type="number" min="0" max="10"></label>
+              <label>Bein-Frische vor Key/Test · 0–10<input class="text-input hub-input" name="legFreshness" type="number" min="0" max="10"></label>
+              <label>Schlafqualität<select class="text-input hub-input" name="sleep"><option value="">Nicht bewertet</option><option value="5">5 · Sehr gut</option><option value="4">4 · Gut</option><option value="3">3 · Okay</option><option value="2">2 · Schwach</option><option value="1">1 · Schlecht</option></select></label>
+              <label>Belastung<select class="text-input hub-input" name="intensity"><option value="">Nicht markiert</option><option value="easy">Ruhig / Z2</option><option value="hard">Intensiv</option><option value="key">Schlüssel / Test</option><option value="technique">Technik / Kraft</option><option value="recovery">Erholung</option></select></label>
+              <label class="hub-log-wide">Fueling-Notizen<textarea class="text-input hub-input" name="fueling" rows="2" placeholder="z. B. Haushaltszucker, Honig, Dextro"></textarea></label>
+              <label class="hub-log-wide">Material & Wartung<textarea class="text-input hub-input" name="maintenance" rows="2" placeholder="z. B. Reifen, Kette, Schuhe, Ausrüstung"></textarea></label>
+              <div class="hub-log-footer"><p class="hub-footnote" id="hub-log-hint">Wähle eine absolvierte Einheit aus deinem Trainingsverlauf.</p><button class="button button-dark" type="submit">Log speichern <span>→</span></button></div>
+            </form>
+            <div class="hub-log-history" id="hub-log-history"></div>
+            <p class="hub-notice" id="hub-notice" role="status" aria-live="polite" hidden></p>
+          </section>
+          </div>
+
+          <div class="hub-tab-panel" id="hub-performance-tab" role="tabpanel" data-hub-panel="performance" hidden>
+            <section class="hub-panel hub-block-panel hub-section">
+              <div class="hub-panel-heading"><div><p class="eyebrow">AKTUELLER BLOCK</p><h2 id="hub-block-title">Grundlagenblock</h2></div><span class="hub-week-badge" id="hub-week-number">KW --</span></div>
+              <div class="hub-block-summary"><strong id="hub-block-position">Trainingswoche</strong><span id="hub-block-dates">Startdatum noch offen</span></div>
+              <div class="hub-block-fields">
+                <label>Block<select class="text-input hub-input" id="hub-block-type"><option value="foundation">Grundlagenblock</option><option value="build">Aufbaublock</option><option value="camp">Ferienblock · 3 Wochen</option><option value="race">Wettkampfvorbereitung</option></select></label>
+                <label>Blockstart<input class="text-input hub-input" id="hub-block-start" type="date"></label>
+                <label>München · ohne Rad ab<input class="text-input hub-input" id="hub-trip-start" type="date"></label>
+                <label>Bis einschließlich<input class="text-input hub-input" id="hub-trip-end" type="date"></label>
+              </div>
+              <p class="hub-trip-status" id="hub-trip-status" hidden></p>
+            </section>
+            <section class="hub-section">
+              <div class="hub-section-heading"><div><p class="eyebrow">LEISTUNGSPROFIL</p><h2>Deine Trainingsbereiche</h2></div><span class="hub-section-note">Lokal gespeichert · jederzeit editierbar</span></div>
+              <div class="hub-performance-grid">
+                <article class="hub-panel hub-performance-card">
+                  <div class="hub-discipline-mark">RUN</div><h3>Laufen</h3>
+                  <label>Laktatschwelle · min/km<input class="text-input hub-input" data-setting="runThresholdPace" inputmode="decimal"></label>
+                  <label>Schwellenpuls · bpm<input class="text-input hub-input" data-setting="runThresholdHeartRate" type="number" min="80" max="230"></label>
+                  <div class="hub-range-fields"><label>Z2 von<input class="text-input hub-input" data-setting="runZone2Low" type="number" min="70" max="220"></label><label>bis bpm<input class="text-input hub-input" data-setting="runZone2High" type="number" min="70" max="220"></label></div>
+                </article>
+                <article class="hub-panel hub-performance-card">
+                  <div class="hub-discipline-mark">BIKE</div><h3>Radfahren</h3>
+                  <label>FTP · W<input class="text-input hub-input" data-setting="bikeFtp" type="number" min="0" max="1000"></label>
+                  <label>20-Min-Test · W<input class="text-input hub-input" data-setting="bikeTest20" type="number" min="0" max="1000"></label>
+                  <div class="hub-range-fields"><label>Z2 von · W<input class="text-input hub-input" data-setting="bikeZone2Low" type="number" min="0" max="1000"></label><label>bis · W<input class="text-input hub-input" data-setting="bikeZone2High" type="number" min="0" max="1000"></label></div>
+                </article>
+                <article class="hub-panel hub-performance-card">
+                  <div class="hub-discipline-mark">SWIM</div><h3>Schwimmen</h3>
+                  <label>Technik-Intervalle<input class="text-input hub-input" data-setting="swimIntervals" type="text"></label>
+                  <label>Umfang · m<input class="text-input hub-input" data-setting="swimVolume" type="number" min="0" max="30000" step="50"></label>
+                  <p class="hub-footnote">Technikfokus: kontrollierte 50-m-Abschnitte, lockere Wenden.</p>
+                </article>
+                <article class="hub-panel hub-performance-card hub-strength-readiness">
+                  <div class="hub-discipline-mark">GYM</div><h3>Kraftausdauer</h3>
+                  <p>Bein-Frische vor Schlüssel- und Testeinheiten</p>
+                  <div class="hub-key-session-link" id="hub-key-session-link">Noch keine Schlüssel-/Testeinheit geplant.</div>
+                  <textarea class="text-input hub-input" data-setting="legFreshness" rows="3" aria-label="Notiz zur Bein-Frische"></textarea>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <dialog class="hub-plan-dialog" id="hub-plan-dialog" aria-labelledby="hub-plan-dialog-title">
+            <div class="hub-plan-dialog-heading"><div><p class="eyebrow" id="hub-plan-dialog-kicker">TRAININGSEINHEIT</p><h2 id="hub-plan-dialog-title"></h2></div><button type="button" class="dialog-close" id="hub-plan-dialog-close" aria-label="Details schließen">×</button></div>
+            <p class="hub-plan-dialog-meta" id="hub-plan-dialog-meta"></p>
+            <p class="hub-plan-dialog-description" id="hub-plan-dialog-description"></p>
+            <div class="hub-plan-zone-summary" id="hub-plan-zone-summary"></div>
+            <div class="hub-zone-axis-title"><span>Y · Zone</span><span>X · Zeit in Minuten</span></div>
+            <div class="hub-zone-chart" id="hub-plan-zone-chart" aria-label="Geplante Zeit je Herzfrequenzzone"></div>
+            <div class="hub-zone-axis" id="hub-plan-zone-axis"></div>
+            <div class="hub-plan-dialog-footer"><button type="button" class="button button-outline" id="hub-plan-dialog-cancel">Schließen</button><button type="button" class="button button-dark" id="hub-plan-dialog-complete">Einheit abhaken <span>✓</span></button></div>
+          </dialog>
+          <dialog class="hub-hours-dialog" id="hub-hours-dialog" aria-labelledby="hub-hours-dialog-title">
+            <div class="hub-plan-dialog-heading"><div><p class="eyebrow">TRAININGSZEIT · LETZTE 8 WOCHEN</p><h2 id="hub-hours-dialog-title">Dein Wochenumfang</h2></div><button type="button" class="dialog-close" id="hub-hours-dialog-close" aria-label="Trainingsstunden schließen">×</button></div>
+            <p class="hub-plan-dialog-description">Summe der absolvierten Einheiten je Kalenderwoche.</p>
+            <div class="hub-hours-chart"><div class="hub-hours-y-axis" id="hub-hours-y-axis"></div><div class="hub-hours-plot"><div class="hub-hours-grid" id="hub-hours-grid"></div><div class="hub-hours-bars" id="hub-hours-bars"></div><div class="hub-hours-x-axis" id="hub-hours-x-axis"></div></div></div>
+            <div class="hub-plan-dialog-footer"><button type="button" class="button button-outline" id="hub-hours-dialog-done">Schließen</button></div>
+          </dialog>
+        </section>
+        <footer class="footer-note"><span>A-TRAINING <b>·</b> DEIN PRIVATER TRAININGSLOG</span><span>ALLE ZEITEN IN MINUTEN</span></footer>
+      </main>
+      <dialog class="training-dialog" id="training-kind-dialog" aria-labelledby="training-kind-title">
+        <div class="dialog-heading"><div><p class="eyebrow">TRAINING LOGGEN</p><h2 id="training-kind-title">Welche Einheit möchtest du erfassen?</h2></div><button class="dialog-close" id="close-training-dialog" aria-label="Auswahl schließen">×</button></div>
+        <div class="training-type-options"><button class="training-type-option" type="button" data-workout-kind="endurance"><span class="type-option-mark">↗</span><strong>Ausdauer</strong><small>Laufen · Rad · Schwimmen</small></button><button class="training-type-option" type="button" data-workout-kind="strength"><span class="type-option-mark">⊞</span><strong>Kraft</strong><small>Übungen · Sätze · Gewicht</small></button></div>
+      </dialog>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

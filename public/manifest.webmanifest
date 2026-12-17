@@ -1,0 +1,19 @@
+{
+  "name": "A-Training | Trainingslog",
+  "short_name": "A-Training",
+  "description": "Dein privates Trainingsdashboard",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f3f3",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
